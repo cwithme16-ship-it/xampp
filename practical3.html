@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blank Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .input-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: default;
+            border: none;
+            outline: none;
+        }
+        
+        .indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            color: #ddd;
+            font-size: 14px;
+            font-family: monospace;
+            user-select: none;
+            pointer-events: auto;
+            cursor: pointer;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body>
+    <input type="text" class="input-area" autofocus>
+    <div class="indicator">c</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputArea = document.querySelector('.input-area');
+            const indicator = document.querySelector('.indicator');
+            
+            // Text to be copied
+            const textToCopy = `<?php
+// ---------- ARRAY FUNCTIONS ----------
+echo "<h3>Array Functions</h3>";
+
+$numbers = array(10, 20, 30, 40, 50);
+
+echo "Original Array: ";
+print_r($numbers);
+echo "<br>";
+
+// Count elements
+echo "Count of elements: " . count($numbers) . "<br>";
+
+// Add element at the end
+array_push($numbers, 60);
+echo "After array_push(): ";
+print_r($numbers);
+echo "<br>";
+
+// Remove last element
+array_pop($numbers);
+echo "After array_pop(): ";
+print_r($numbers);
+echo "<br>";
+
+// Reverse array
+$rev = array_reverse($numbers);
+echo "Reversed Array: ";
+print_r($rev);
+echo "<br>";
+
+// Sort array
+sort($numbers);
+echo "Sorted Array: ";
+print_r($numbers);
+echo "<br><br>";
+
+// ---------- STRING FUNCTIONS ----------
+echo "<h3>String Functions</h3>";
+
+$str = " Hello PHP World ";
+
+echo "Original String: '$str'<br>";
+
+// Length of string
+echo "Length: " . strlen($str) . "<br>";
+
+// Convert to uppercase
+echo "Uppercase: " . strtoupper($str) . "<br>";
+
+// Convert to lowercase
+echo "Lowercase: " . strtolower($str) . "<br>";
+
+// Remove spaces from both ends
+echo "Trimmed: '" . trim($str) . "'<br>";
+
+// Replace a word
+echo "Replace 'PHP' with 'Web': " . str_replace("PHP", "Web", $str) . "<br>";
+
+// Find position of word
+echo "Position of 'PHP': " . strpos($str, "PHP") . "<br>";
+
+// Reverse the string
+echo "Reversed String: " . strrev($str) . "<br>";
+?>`;
+            
+            // Focus on input area
+            inputArea.focus();
+            
+            // Handle typing
+            inputArea.addEventListener('input', function() {
+                const input = this.value.toLowerCase();
+                
+                // Check if user typed "copy"
+                if (input === 'copy') {
+                    copyToClipboard(textToCopy);
+                    showIndicator();
+                    this.value = '';
+                }
+            });
+            
+            // Handle click anywhere to focus
+            document.addEventListener('click', function() {
+                inputArea.focus();
+            });
+            
+            // Function to copy text to clipboard
+            function copyToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.opacity = '0';
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+            }
+            
+            // Function to show indicator
+            function showIndicator() {
+                indicator.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>xampp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #fff;
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #lockScreen {
+            width: 100vw;
+            height: 100vh;
+            background-color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #lockScreen.hidden {
+            display: none;
+        }
+
+        /* Removed the visible password input styles */
+        #passwordInput {
+            display: none; /* Hide the input field */
+        }
+
+        #passwordLabel {
+            margin-bottom: 15px;
+            font-size: 20px;
+            color: #333;
+        }
+
+        #mainContent {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            background-color: #fff;
+            position: relative;
+        }
+
+        #mainContent.visible {
+            display: block;
+        }
+
+        #hiddenInput {
+            position: absolute;
+            top: -1000px;
+            left: -1000px;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        #cornerIndicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            color: #ddd;
+            font-size: 14px;
+            font-family: monospace;
+            user-select: none;
+            pointer-events: auto;
+            cursor: pointer;
+            z-index: 60;
+        }
+
+        #practicalsList {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #fff;
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 90%;
+            z-index: 100;
+        }
+
+        #practicalsList.show {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        #practicalsList h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .practicals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .practical-item {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .practical-item:hover {
+            background-color: #e9e9e9;
+            border-color: #bbb;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .practical-item h3 {
+            color: #333;
+            font-size: 18px;
+        }
+
+        #closeBtn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        #closeBtn:hover {
+            color: #333;
+        }
+
+        #practicalContent {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        #practicalContent.active {
+            display: block;
+        }
+
+        #practicalFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        #devToolsWarning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            color: white;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        #devToolsWarning.show {
+            display: flex;
+        }
+
+        #devToolsWarning p {
+            margin-bottom: 20px;
+            max-width: 80%;
+        }
+
+        #devToolsWarning button {
+            padding: 10px 20px;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div id="devToolsWarning">
+        <p>Developer Tools Detected. Please close them to continue.</p>
+        <button id="reloadBtn">Reload Page</button>
+    </div>
+
+    <div id="lockScreen">
+  
+        <!-- The input field is now hidden but still functional -->
+        <input type="password" id="passwordInput" placeholder="Enter Key" maxlength="6">
+    </div>
+
+    <div id="mainContent">
+        <input type="text" id="hiddenInput" autocomplete="off">
+        <div id="cornerIndicator">s</div>
+
+        <div id="practicalsList">
+            <button id="closeBtn">&times;</button>
+            <h2>Select Practical</h2>
+            <div class="practicals-grid">
+                <div class="practical-item" data-practical="1">
+                    <h3>Practical 1</h3>
+                </div>
+                <div class="practical-item" data-practical="2">
+                    <h3>Practical 2</h3>
+                </div>
+                <div class="practical-item" data-practical="3">
+                    <h3>Practical 3</h3>
+                </div>
+                <div class="practical-item" data-practical="4">
+                    <h3>Practical 4</h3>
+                </div>
+                <div class="practical-item" data-practical="5">
+                    <h3>Practical 5</h3>
+                </div>
+                <div class="practical-item" data-practical="6">
+                    <h3>Practical 6</h3>
+                </div>
+                <div class="practical-item" data-practical="7">
+                    <h3>Practical 7</h3>
+                </div>
+                <div class="practical-item" data-practical="8">
+                    <h3>Practical 8</h3>
+                </div>
+                <div class="practical-item" data-practical="9">
+                    <h3>Practical 9</h3>
+                </div>
+                <div class="practical-item" data-practical="10">
+                    <h3>Practical 10</h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="practicalContent">
+            <iframe id="practicalFrame"></iframe>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced protection against developer tools
+        (function() {
+            // Disable right-click
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            
+            // Block common dev tools shortcuts
+            document.addEventListener('keydown', e => {
+                if (e.keyCode == 123 || 
+                    (e.ctrlKey && e.shiftKey && e.keyCode == 73) || 
+                    (e.ctrlKey && e.shiftKey && e.keyCode == 74) ||
+                    (e.ctrlKey && e.shiftKey && e.keyCode == 67) ||
+                    (e.ctrlKey && e.keyCode == 85) ||
+                    (e.ctrlKey && e.keyCode == 83)) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+            
+            // Detect dev tools by checking for debugger statement
+            function detectDevTools() {
+                const start = Date.now();
+                debugger;
+                const end = Date.now();
+                return end - start > 100;
+            }
+            
+            // Check if dev tools are open using multiple methods
+            function checkDevTools() {
+                // Method 1: Check window dimensions
+                const widthThreshold = window.outerWidth - window.innerWidth > 160;
+                const heightThreshold = window.outerHeight - window.innerHeight > 160;
+                
+                // Method 2: Check for debugger
+                const debuggerDetected = detectDevTools();
+                
+                // Method 3: Check console
+                const consoleCheck = !!(window.console && window.console.firebug);
+                
+                // Method 4: Check for dev tools properties
+                let elementCheck = false;
+                const div = document.createElement('div');
+                Object.defineProperty(div, 'id', {
+                    get: function() {
+                        elementCheck = true;
+                        return true;
+                    }
+                });
+                console.dir(div);
+                
+                return widthThreshold || heightThreshold || debuggerDetected || consoleCheck || elementCheck;
+            }
+            
+            // Periodically check for dev tools
+            setInterval(function() {
+                if (checkDevTools()) {
+                    document.getElementById('devToolsWarning').classList.add('show');
+                    document.getElementById('mainContent').classList.remove('visible');
+                }
+            }, 1000);
+            
+            // Obfuscate code by encoding parts of it
+            window.encodedContent = {
+                password: 'MTIzNjU0',
+                practicals: ['cHJhY3RpY2FsMQ==', 'cHJhY3RpY2FsMg==', 'cHJhY3RpY2FsMw==', 
+                            'cHJhY3RpY2FsNA==', 'cHJhY3RpY2FsNQ==', 'cHJhY3RpY2FsNg==', 
+                            'cHJhY3RpY2FsNw==', 'cHJhY3RpY2FsOA==', 'cHJhY3RpY2FsOQ==', 
+                            'cHJhY3RpY2FsMTA=']
+            };
+            
+        })();
+        
+        // Reload button for dev tools warning
+        document.getElementById('reloadBtn').addEventListener('click', function() {
+            location.reload();
+        });
+        
+        const lockScreen = document.getElementById('lockScreen');
+        const passwordInput = document.getElementById('passwordInput');
+        const mainContent = document.getElementById('mainContent');
+        const hiddenInput = document.getElementById('hiddenInput');
+        const practicalsList = document.getElementById('practicalsList');
+        const practicalContent = document.getElementById('practicalContent');
+        const practicalFrame = document.getElementById('practicalFrame');
+        const closeBtn = document.getElementById('closeBtn');
+
+        const encodedPassword = window.encodedContent.password;
+        const correctPassword = atob(encodedPassword);
+        let inputBuffer = '';
+        let passwordBuffer = '';
+
+        // Focus on password input when page loads
+        window.addEventListener('load', function() {
+            passwordInput.focus();
+        });
+
+        // Listen for any key press to capture password
+        document.addEventListener('keydown', function(e) {
+            if (!mainContent.classList.contains('visible')) {
+                // Focus on the hidden password input
+                passwordInput.focus();
+                
+                // Capture the key pressed (excluding special keys)
+                if (e.key.length === 1 && /[0-9a-zA-Z]/.test(e.key)) {
+                    passwordBuffer += e.key;
+                    
+                    // Check if we have the correct password
+                    if (passwordBuffer.length >= 6) {
+                        if (passwordBuffer === correctPassword) {
+                            lockScreen.classList.add('hidden');
+                            mainContent.classList.add('visible');
+                            hiddenInput.focus();
+                            passwordBuffer = '';
+                        } else {
+                            // Check if the last 6 characters match the password
+                            const lastSix = passwordBuffer.slice(-6);
+                            if (lastSix === correctPassword) {
+                                lockScreen.classList.add('hidden');
+                                mainContent.classList.add('visible');
+                                hiddenInput.focus();
+                                passwordBuffer = '';
+                            } else if (passwordBuffer.length > 10) {
+                                // Keep buffer manageable
+                                passwordBuffer = passwordBuffer.slice(-10);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Handle typing in main content
+        document.addEventListener('keydown', function(e) {
+            if (mainContent.classList.contains('visible') && !practicalsList.classList.contains('show') && !practicalContent.classList.contains('active')) {
+                if (document.activeElement !== hiddenInput) {
+                    hiddenInput.focus();
+                }
+            }
+        });
+
+        hiddenInput.addEventListener('input', function(e) {
+            inputBuffer += e.target.value;
+            hiddenInput.value = '';
+
+            // Check for p1 to p10 patterns
+            const match = inputBuffer.match(/p(\d+)$/i);
+            if (match) {
+                const practicalNum = parseInt(match[1]);
+                if (practicalNum >= 1 && practicalNum <= 10) {
+                    loadPractical(practicalNum);
+                }
+            }
+
+            // Keep only last 10 characters to prevent memory issues
+            if (inputBuffer.length > 10) {
+                inputBuffer = inputBuffer.slice(-10);
+            }
+        });
+
+        // Function to load practical content using iframe
+        function loadPractical(num) {
+            practicalsList.classList.remove('show');
+            practicalFrame.src = atob(window.encodedContent.practicals[num-1]) + '.html';
+            practicalContent.classList.add('active');
+        }
+
+        // Show list when clicking on corner indicator
+        document.getElementById('cornerIndicator').addEventListener('click', function() {
+            if (!practicalContent.classList.contains('active')) {
+                practicalsList.classList.add('show');
+            }
+        });
+
+        // Close button functionality
+        closeBtn.addEventListener('click', function() {
+            practicalsList.classList.remove('show');
+            hiddenInput.focus();
+        });
+
+        // Practical item click handlers
+        document.querySelectorAll('.practical-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const practicalNum = parseInt(this.dataset.practical);
+                loadPractical(practicalNum);
+            });
+        });
+
+        // Close list when clicking outside
+        document.addEventListener('click', function(e) {
+            if (practicalsList.classList.contains('show') && 
+                !practicalsList.contains(e.target) && 
+                e.target.id !== 'cornerIndicator') {
+                practicalsList.classList.remove('show');
+                hiddenInput.focus();
+            }
+        });
+
+        // Close list on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (practicalsList.classList.contains('show')) {
+                    practicalsList.classList.remove('show');
+                    hiddenInput.focus();
+                } else if (practicalContent.classList.contains('active')) {
+                    practicalContent.classList.remove('active');
+                    practicalFrame.src = '';
+                    hiddenInput.focus();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blank Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .input-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: default;
+            border: none;
+            outline: none;
+        }
+        
+        .indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            color: #ddd;
+            font-size: 14px;
+            font-family: monospace;
+            user-select: none;
+            pointer-events: auto;
+            cursor: pointer;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body>
+    <input type="text" class="input-area" autofocus>
+    <div class="indicator">c</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputArea = document.querySelector('.input-area');
+            const indicator = document.querySelector('.indicator');
+            
+            // Text to be copied
+            const textToCopy = `<?php
+// Database details
+$servername = "localhost";
+$username = "root";     // default username
+$password = "";         // default password (empty in XAMPP/WAMP)
+$dbname = "testdb";     // database name
+
+// Create connection
+$conn = new mysqli($servername, $username, $password, $dbname);
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+echo "Connected successfully <br>";
+
+// Insert data
+$sql = "INSERT INTO students (name, email) VALUES ('Rahul', 'rahul@example.com')";
+if ($conn->query($sql) === TRUE) {
+    echo "Record inserted successfully <br>";
+} else {
+    echo "Error inserting record: " . $conn->error;
+}
+
+// Fetch data
+$sql = "SELECT id, name, email FROM students";
+$result = $conn->query($sql);
+
+echo "<h3>Student Records:</h3>";
+if ($result->num_rows > 0) {
+    while($row = $result->fetch_assoc()) {
+        echo "ID: ".$row["id"]." - Name: ".$row["name"]." - Email: ".$row["email"]."<br>";
+    }
+} else {
+    echo "0 results";
+}
+
+$conn->close();
+?>`;
+            
+            // Focus on input area
+            inputArea.focus();
+            
+            // Handle typing
+            inputArea.addEventListener('input', function() {
+                const input = this.value.toLowerCase();
+                
+                // Check if user typed "copy"
+                if (input === 'copy') {
+                    copyToClipboard(textToCopy);
+                    showIndicator();
+                    this.value = '';
+                }
+            });
+            
+            // Handle click anywhere to focus
+            document.addEventListener('click', function() {
+                inputArea.focus();
+            });
+            
+            // Function to copy text to clipboard
+            function copyToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.opacity = '0';
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+            }
+            
+            // Function to show indicator
+            function showIndicator() {
+                indicator.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
